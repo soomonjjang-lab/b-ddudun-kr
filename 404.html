@@ -28,7 +28,7 @@
   // 작업 서버 주소를 링크에 실어 보낸 경우 그대로 넘긴다
   var ep = (q.get('e') || hq.get('e') || '').trim();
   if (RE.test(token)) {
-    var to = TARGET + '#' + token;
+    var to = TARGET + '#t=' + token;
     if (/^https?:\/\/[^\s&#]+$/.test(ep)) to += '&e=' + encodeURIComponent(ep);
     location.replace(to);
   } else {
