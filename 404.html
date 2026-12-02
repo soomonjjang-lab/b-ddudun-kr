@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>뚜둔랩스 링크</title>
+<style>
+  html,body{margin:0;height:100%;background:#fff7e8;color:#222;font-family:-apple-system,BlinkMacSystemFont,"Malgun Gothic",sans-serif}
+  .wrap{display:flex;align-items:center;justify-content:center;height:100%;padding:24px;text-align:center}
+  .box{max-width:420px;display:none}
+  .t{font-size:18px;font-weight:700;margin-bottom:10px}
+  .s{font-size:14px;line-height:1.6;color:#555}
+</style>
+<script>
+(function(){
+  var BOJANG = 'https://soomonjjang-lab.github.io/pickle-mobile-chat/bojang/';
+  var CLAIM  = 'https://soomonjjang-lab.github.io/pickle-mobile-chat/claim/';
+  var RE = /^[A-Za-z0-9_-]{6,64}$/;
+  var path = location.pathname || '/';
+  // 프로젝트 페이지 경로(.../b-ddudun-kr/...)가 남아 있으면 떼어 낸다
+  path = path.replace(/^\/b-ddudun-kr(?=\/|$)/, '');
+  var segs = path.split('/').filter(Boolean);
+  var token = segs.length ? decodeURIComponent(segs[segs.length - 1]) : '';
+  var q = new URLSearchParams(location.search);
+  var h = (location.hash || '').replace(/^#/, '');
+  var hq = new URLSearchParams(h);
+  // 작업 서버 주소를 링크에 실어 보낸 경우 그대로 넘긴다
+  var ep = (q.get('e') || hq.get('e') || '').trim();
+  if (!/^https?:\/\/[^\s&#]+$/.test(ep)) ep = '';
+
+  // 1) /c/<token> → 청구서 링크 (t=토큰, api=작업 서버 주소)
+  if (segs.length === 2 && segs[0] === 'c' && RE.test(token)) {
+    var to = CLAIM + '?t=' + encodeURIComponent(token) + (ep ? '&api=' + encodeURIComponent(ep) : '');
+    location.replace(to);
+    return;
+  }
+
+  // 2) 그 외 경로 토큰 → 기존 보장분석 링크 (그대로 유지)
+  if (!RE.test(token)) token = RE.test(h) ? h : (q.get('t') || hq.get('t') || '').trim();
+  if (RE.test(token)) {
+    var to2 = BOJANG + '#t=' + token;
+    if (ep) to2 += '&e=' + encodeURIComponent(ep);
+    location.replace(to2);
+  } else {
+    document.getElementById('box').style.display = 'block';
+  }
+})();
+</script>
+</head>
+<body>
+<div class="wrap"><div class="box" id="box">
+  <div class="t">링크가 올바르지 않습니다</div>
+  <div class="s">담당 설계사에게 받은 링크를 다시 확인해 주세요.</div>
+</div></div>
+</body>
+</html>
