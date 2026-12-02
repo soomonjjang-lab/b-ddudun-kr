@@ -29,6 +29,12 @@
   var ep = (q.get('e') || hq.get('e') || '').trim();
   if (!/^https?:\/\/[^\s&#]+$/.test(ep)) ep = '';
 
+  // 0) /f/<token> → 팩스 보내기 페이지 (t=토큰, e=작업 서버 주소)
+  if (segs.length === 2 && segs[0] === 'f' && RE.test(token) && ep) {
+    location.replace(ep.replace(/\/$/, '') + '/fax/?t=' + encodeURIComponent(token));
+    return;
+  }
+
   // 1) /c/<token> → 청구서 링크 (t=토큰, api=작업 서버 주소)
   if (segs.length === 2 && segs[0] === 'c' && RE.test(token)) {
     var to = CLAIM + '?t=' + encodeURIComponent(token) + (ep ? '&api=' + encodeURIComponent(ep) : '');
