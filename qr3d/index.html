@@ -50,7 +50,7 @@
   </div>
 </div>
 
-<div class="hud" id="hint">드래그 : 회전 &nbsp;·&nbsp; 휠 / 두 손가락 : 확대 &nbsp;·&nbsp; 카드를 눌러 안·밖 확인</div>
+<div class="hud" id="hint">드래그 : 회전 &nbsp;·&nbsp; 휠 / 두 손가락 : 확대 &nbsp;·&nbsp; 아래 버튼으로 장면 전환</div>
 
 <div class="hud" id="bar">
   <button id="bSpin" class="on">자동 회전</button>
@@ -123,11 +123,11 @@ scene.background = new THREE.Color('#0a1420');
 scene.fog = new THREE.Fog('#0a1420', 700, 1500);
 
 const camera = new THREE.PerspectiveCamera(35, innerWidth/innerHeight, 1, 4000);
-const CAM0 = new THREE.Vector3(148, 104, 330);
+const CAM0 = new THREE.Vector3(240, 150, 330);
 camera.position.copy(CAM0);
 
 const controls = new OrbitControls(camera, renderer.domElement);
-controls.target.set(0, 24, 0);
+controls.target.set(0, 28, 0);
 controls.enableDamping = true;
 controls.dampingFactor = .07;
 controls.minDistance = 90;
@@ -159,9 +159,9 @@ floor.rotation.x = -Math.PI/2; floor.position.y = -0.2; floor.receiveShadow = tr
 
 /* ---------------- 재질 ---------------- */
 const matPC = new THREE.MeshPhysicalMaterial({
-  color: 0xdcefff, metalness: 0, roughness: 0.08, transmission: 0.92, thickness: 1.2,
-  ior: 1.58, clearcoat: 1, clearcoatRoughness: 0.05, transparent: true, opacity: 1,
-  envMapIntensity: 1.8, side: THREE.DoubleSide, attenuationColor: new THREE.Color(0xbfe0f7),
+  color: 0xcfe6f7, metalness: 0, roughness: 0.12, transmission: 0.78, thickness: 1.2,
+  ior: 1.58, clearcoat: 1, clearcoatRoughness: 0.05, transparent: true, opacity: 0.92,
+  envMapIntensity: 2.2, side: THREE.DoubleSide, attenuationColor: new THREE.Color(0xbfe0f7),
   attenuationDistance: 26, specularIntensity: 1, reflectivity: 0.6
 });
 const matSilicone = new THREE.MeshStandardMaterial({ color:0x2f9e63, roughness:.85, metalness:0 });
@@ -182,7 +182,7 @@ RC.add(body);
 /* 테두리 하이라이트 */
 const edges = new THREE.LineSegments(
   new THREE.EdgesGeometry(bodyGeo, 25),
-  new THREE.LineBasicMaterial({ color:0x9fd4f2, transparent:true, opacity:.5 })
+  new THREE.LineBasicMaterial({ color:0x9fd4f2, transparent:true, opacity:.85 })
 );
 RC.add(edges);
 
