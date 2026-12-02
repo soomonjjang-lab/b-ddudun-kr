@@ -343,6 +343,7 @@ function animate(){
   if(!started){ started = true; const l=$('loading'); l.style.opacity=0; setTimeout(()=>l.remove(), 420); }
 }
 animate();
+window.__dbg = { THREE, scene, camera, controls, RC, cards, body, dash, edges };
 </script>
 
 </body>
