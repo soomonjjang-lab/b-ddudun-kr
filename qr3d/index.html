@@ -218,33 +218,34 @@ function cardTexture(kind){
   return tex;
 }
 
-function makeCard(kind, origin, dir, normal, from, to){
+function makeCard(kind, origin, dir, printNormal, from, to){
   const g = new THREE.Group();
   const tex = cardTexture(kind);
   const face = new THREE.Mesh(
     new THREE.PlaneGeometry(CARD_W, CARD_H),
-    new THREE.MeshStandardMaterial({ map:tex, roughness:.72, metalness:0 })
+    new THREE.MeshStandardMaterial({ map:tex, roughness:.68, metalness:0 })
   );
   const back = new THREE.Mesh(
     new THREE.BoxGeometry(CARD_W, CARD_H, CARD_T),
-    new THREE.MeshStandardMaterial({ color:0xf2f5f7, roughness:.9 })
+    new THREE.MeshStandardMaterial({ color:0xf4f7f9, roughness:.92 })
   );
   back.position.z = -CARD_T/2 - 0.02;
   g.add(face, back);
   const mid = origin.clone().add(dir.clone().multiplyScalar((from+to)/2));
-  const m = new THREE.Matrix4().makeBasis(
-    new THREE.Vector3(0,0,1),                                  // 폭
-    new THREE.Vector3(dir.x, dir.y, 0),                        // 길이(패널 방향)
-    new THREE.Vector3(normal.x, normal.y, 0)                   // 법선
-  );
-  g.quaternion.setFromRotationMatrix(m);
-  g.position.set(mid.x + normal.x*(T/2 + CARD_T/2 + .12), mid.y + normal.y*(T/2 + CARD_T/2 + .12), 0);
+  const zA = new THREE.Vector3(printNormal.x, printNormal.y, 0).normalize();
+  const yA = new THREE.Vector3(dir.x, dir.y, 0).normalize();
+  const xA = new THREE.Vector3().crossVectors(yA, zA).normalize();
+  g.quaternion.setFromRotationMatrix(new THREE.Matrix4().makeBasis(xA, yA, zA));
+  const off = T/2 + CARD_T/2 + 0.06;
+  g.position.set(mid.x + printNormal.x*off, mid.y + printNormal.y*off, 0);
   return g;
 }
 
 const cards = new THREE.Group();
-cards.add(makeCard('park',   G0, dF, nF, 5, 60));
-cards.add(makeCard('direct', GA, dR, nR, 2.5, 57.5));
+const nFout = nF.clone().negate();      // 전면 인쇄면 → 유리 쪽
+const nRout = nR.clone().negate();      // 후면 인쇄면 → 운전석 쪽
+cards.add(makeCard('park',   G0, dF,            nFout, 5, 60));
+cards.add(makeCard('direct', GA, dR.clone().negate(), nRout, 2.5, 57.5));
 RC.add(cards);
 cards.traverse(o=>{ if(o.isMesh) o.castShadow = true; });
 
