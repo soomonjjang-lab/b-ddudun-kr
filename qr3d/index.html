@@ -31,6 +31,18 @@
   #legend i{ display:inline-block; width:9px; height:9px; border-radius:2px; margin-right:6px; }
   #loading{ position:fixed; inset:0; display:grid; place-items:center; background:#0a1420;
     color:#7fb2d6; font-size:13px; letter-spacing:1px; z-index:9; transition:.4s; }
+
+  @media (max-width: 620px){
+    #title{ top:12px; left:14px; }
+    #title h1{ font-size:15px; }
+    #title p{ font-size:10px; }
+    #chips{ max-width:88vw; gap:4px; margin-top:8px; }
+    .chip{ font-size:9.5px; padding:3px 7px; }
+    #bar{ flex-wrap:wrap; justify-content:center; width:94vw; bottom:10px; gap:6px; }
+    button{ font-size:10.5px; padding:6px 9px; border-radius:8px; }
+    #legend{ display:none; }
+    #hint{ bottom:104px; font-size:10px; width:92vw; }
+  }
 </style>
 </head>
 <body>
@@ -335,7 +347,6 @@ function animate(){
   if(!started){ started = true; const l=$('loading'); l.style.opacity=0; setTimeout(()=>l.remove(), 420); }
 }
 animate();
-window.__dbg = { THREE, scene, camera, controls, RC, cards, body, dash, edges };
 </script>
 
 <script>
