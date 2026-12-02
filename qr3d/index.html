@@ -94,7 +94,7 @@ const dR = new THREE.Vector2(-Math.cos(A_R), -Math.sin(A_R));
 const GR = GA.clone().add(dR.clone().multiplyScalar(L_R));
 const GW = G0.clone().add(new THREE.Vector2(Math.cos(A_F), -Math.sin(A_F)).multiplyScalar(L_W));
 const nF = new THREE.Vector2(-Math.sin(A_F), Math.cos(A_F));   // 전면 안쪽(카드면)
-const nR = new THREE.Vector2(Math.sin(A_R), Math.cos(A_R));     // 후면 안쪽(카드면)
+const nR = new THREE.Vector2(-dR.y, dR.x);                       // 후면 안쪽(카드면)
 
 /* 단면 폴리라인 → 두께 폴리곤 */
 function stripPolygon(pts, half){
@@ -127,11 +127,11 @@ scene.background = new THREE.Color('#0a1420');
 scene.fog = new THREE.Fog('#0a1420', 700, 1500);
 
 const camera = new THREE.PerspectiveCamera(38, innerWidth/innerHeight, 1, 4000);
-const CAM0 = new THREE.Vector3(120, 95, 235);
+const CAM0 = new THREE.Vector3(165, 118, 285);
 camera.position.copy(CAM0);
 
 const controls = new OrbitControls(camera, renderer.domElement);
-controls.target.set(0, 26, 0);
+controls.target.set(0, 24, 0);
 controls.enableDamping = true;
 controls.dampingFactor = .07;
 controls.minDistance = 90;
@@ -253,55 +253,45 @@ RC.add(cards);
 cards.traverse(o=>{ if(o.isMesh) o.castShadow = true; });
 
 /* ---------------- 실리콘 U자 띠 ---------------- */
-function uBand(p, dir){
-  const b = new THREE.Mesh(new THREE.BoxGeometry(W, 7.5, 3.4), matSilicone);
-  const m = new THREE.Matrix4().makeBasis(
-    new THREE.Vector3(1,0,0),
-    new THREE.Vector3(0,0,1),
-    new THREE.Vector3(-dir.y, dir.x, 0)
-  );
-  b.quaternion.setFromRotationMatrix(m);
+function uBand(p, ang){
+  const b = new THREE.Mesh(new THREE.BoxGeometry(7.5, 3.4, W), matSilicone);
+  b.rotation.z = ang;
   b.position.set(p.x, p.y, 0);
   b.castShadow = true;
   return b;
 }
-RC.add(uBand(G0, dF));          // 전면 하단 접촉부
-RC.add(uBand(GR, dR));          // 후면 자유단
+RC.add(uBand(G0,  A_F));        // 전면 하단 접촉부
+RC.add(uBand(GR, -A_R));        // 후면 자유단
 
 /* ---------------- 대시보드 장면 ---------------- */
 const dash = new THREE.Group();
 scene.add(dash);
 
-const dashMat = new THREE.MeshStandardMaterial({ color:0x21262c, roughness:.92, metalness:.05 });
-const slab = new THREE.Mesh(new THREE.BoxGeometry(700, 60, 330), dashMat);
-slab.position.set(0, -30.2, 60); slab.receiveShadow = true; slab.castShadow = true;
+const dashMat = new THREE.MeshStandardMaterial({ color:0x23282e, roughness:.94, metalness:.04 });
+const slab = new THREE.Mesh(new THREE.BoxGeometry(430, 62, 300), dashMat);
+slab.position.set(0, -31.2, 88); slab.receiveShadow = true; slab.castShadow = true;
 dash.add(slab);
 
-/* 앞유리 */
-const glassMat = new THREE.MeshPhysicalMaterial({
-  color:0xbcd8e8, transparent:true, opacity:.16, roughness:.05, metalness:0,
-  transmission:.6, thickness:2, side:THREE.DoubleSide, ior:1.45
-});
-const glassGeo = new THREE.PlaneGeometry(760, 420);
-const glass = new THREE.Mesh(glassGeo, glassMat);
-glass.rotation.x = -(90 - 62)*D2R;
-glass.position.set(0, 210, -60 - 210/Math.tan(A_F)*0);
-/* 유리면이 (0,0) 대시보드 기준 62°로 서도록 배치 */
-glass.position.set(0, 105, -105/Math.tan(A_F) + 105/Math.tan(A_F));
-glass.position.y = 105; glass.position.z = -105/Math.tan(A_F);
-glass.rotation.set(-(90-62)*D2R, 0, 0);
-dash.add(glass);
-
-/* 대시보드 크레스트(틈새) */
-const crest = new THREE.Mesh(new THREE.BoxGeometry(700, 8, 26), dashMat);
-crest.position.set(0, -3.6, 12); crest.castShadow = true;
+/* 대시보드 앞쪽 크레스트(틈새 입구) */
+const crest = new THREE.Mesh(new THREE.BoxGeometry(430, 9, 22), dashMat);
+crest.position.set(0, -4.4, 8); crest.castShadow = true; crest.receiveShadow = true;
 dash.add(crest);
+
+/* 앞유리 (62°) */
+const glassMat = new THREE.MeshPhysicalMaterial({
+  color:0xbcd8e8, transparent:true, opacity:.13, roughness:.04, metalness:0,
+  transmission:.75, thickness:2, side:THREE.DoubleSide, ior:1.45
+});
+const glass = new THREE.Mesh(new THREE.PlaneGeometry(720, 400), glassMat);
+glass.rotation.x = -(90 - 62)*D2R;
+glass.position.set(0, 200*(Math.sin(A_F)), -200*(Math.cos(A_F)));
+dash.add(glass);
 
 /* 송풍구 */
 const ventMat = new THREE.MeshStandardMaterial({ color:0x0d1013, roughness:.6, metalness:.3 });
-for(const x of [-260,-180,180,260]){
-  const v = new THREE.Mesh(new THREE.BoxGeometry(60, 26, 6), ventMat);
-  v.position.set(x, -18, -104); dash.add(v);
+for(const x of [-150,-90,90,150]){
+  const vv = new THREE.Mesh(new THREE.BoxGeometry(46, 20, 5), ventMat);
+  vv.position.set(x, -22, -20); dash.add(vv);
 }
 
 /* 스티어링 휠 (실루엣) */
