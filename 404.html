@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>뚜둔랩스 보장분석</title>
+<title>뚜둔랩스 링크</title>
 <style>
   html,body{margin:0;height:100%;background:#fff7e8;color:#222;font-family:-apple-system,BlinkMacSystemFont,"Malgun Gothic",sans-serif}
   .wrap{display:flex;align-items:center;justify-content:center;height:100%;padding:24px;text-align:center}
@@ -13,16 +13,28 @@
 </style>
 <script>
 (function(){
-  var TARGET = 'https://soomonjjang-lab.github.io/pickle-mobile-chat/bojang/';
-  var raw = (location.pathname || '').replace(/^\/+/, '').replace(/\/+$/, '');
-  if (!raw && location.hash) { raw = location.hash.replace(/^#/, ''); }
-  if (!raw) {
-    var q = new URLSearchParams(location.search);
-    raw = (q.get('t') || '').trim();
+  var BOJANG = 'https://soomonjjang-lab.github.io/pickle-mobile-chat/bojang/';
+  var CLAIM  = 'https://soomonjjang-lab.github.io/pickle-mobile-chat/claim/';
+  var q = new URLSearchParams(location.search);
+  var path = (location.pathname || '').replace(/^\/+/, '').replace(/\/+$/, '');
+
+  // 1) /c/<token>  → 청구서 링크 (api 주소는 ?e= 로 전달)
+  var m = path.match(/^c\/([A-Za-z0-9_-]{6,64})$/);
+  if (m) {
+    var api = (q.get('e') || '').trim();
+    var url = CLAIM + '?t=' + encodeURIComponent(m[1]) + (api ? '&api=' + encodeURIComponent(api) : '');
+    if (location.hash) url += location.hash;
+    location.replace(url);
+    return;
   }
+
+  // 2) 그 외 토큰 → 기존 보장분석 링크 (그대로 유지)
+  var raw = path;
+  if (!raw && location.hash) { raw = location.hash.replace(/^#/, ''); }
+  if (!raw) { raw = (q.get('t') || '').trim(); }
   raw = decodeURIComponent(raw || '').trim();
   if (/^[A-Za-z0-9_-]{6,64}$/.test(raw)) {
-    location.replace(TARGET + '#' + raw);
+    location.replace(BOJANG + '#' + raw);
   } else {
     document.getElementById('box').style.display = 'block';
   }
@@ -32,7 +44,7 @@
 <body>
 <div class="wrap"><div class="box" id="box" style="display:none">
   <div class="t">링크가 올바르지 않습니다</div>
-  <div class="s">담당 설계사에게 받은 보장분석 링크를 다시 확인해 주세요.</div>
+  <div class="s">담당 설계사에게 받은 링크를 다시 확인해 주세요.</div>
 </div></div>
 </body>
 </html>
