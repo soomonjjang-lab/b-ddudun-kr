@@ -42,6 +42,19 @@
     return;
   }
 
+  // 1-1) /claim → 청구서 링크 웹앱 (기존 경로 유지)
+  if (segs.length === 1 && segs[0] === 'claim') {
+    location.replace(CLAIM + (ep ? '?api=' + encodeURIComponent(ep) : ''));
+    return;
+  }
+
+  // 1-2) /q/<code> 방문자 안심주차 · /d/<code> 차주 안심주차 (2번 · 2026-12-03)
+  var PARK = 'https://soomonjjang-lab.github.io/pickle-mobile-chat/park/';
+  if (segs.length === 2 && (segs[0] === 'q' || segs[0] === 'd') && RE.test(token)) {
+    location.replace(PARK + '?' + segs[0] + '=' + encodeURIComponent(token) + (ep ? '&api=' + encodeURIComponent(ep) : ''));
+    return;
+  }
+
   // 2) 그 외 경로 토큰 → 기존 보장분석 링크 (그대로 유지)
   if (!RE.test(token)) token = RE.test(h) ? h : (q.get('t') || hq.get('t') || '').trim();
   if (RE.test(token)) {
