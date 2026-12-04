@@ -55,9 +55,12 @@
   }
 
   // 1-3) /m/<token> → 메리츠 원큐(가입설계동의) 실행 페이지 (2026-12-03)
+  //      KB 보장분석 링크와 같은 해시 방식(#t=토큰&e=작업서버)으로 넘긴다 (2026-12-04)
   var MERITZ = 'https://soomonjjang-lab.github.io/pickle-mobile-chat/meritz/';
   if (segs.length === 2 && segs[0] === 'm' && RE.test(token)) {
-    location.replace(MERITZ + '?t=' + encodeURIComponent(token) + (ep ? '&e=' + encodeURIComponent(ep) : ''));
+    var toM = MERITZ + '#t=' + encodeURIComponent(token);
+    if (ep) toM += '&e=' + encodeURIComponent(ep);
+    location.replace(toM);
     return;
   }
 
