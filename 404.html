@@ -42,10 +42,15 @@
     return;
   }
 
-  // 1-2) /q/<code> 방문자 안심주차 · /d/<code> 차주 안심주차 (2번 · 2026-12-03)
+  // 1-2) /q/<code> · /d/<code> → 안심주차 단일 앱 (구분 없이 같은 화면 · 2026-12-04)
   var PARK = 'https://soomonjjang-lab.github.io/pickle-mobile-chat/park/';
-  if (segs.length === 2 && (segs[0] === 'q' || segs[0] === 'd') && RE.test(token)) {
-    location.replace(PARK + '?' + segs[0] + '=' + encodeURIComponent(token) + (ep ? '&api=' + encodeURIComponent(ep) : ''));
+  if (segs.length === 2 && (segs[0] === 'q' || segs[0] === 'd') && /^[A-Za-z0-9]{4,16}$/.test(token)) {
+    location.replace(PARK + '?code=' + encodeURIComponent(token.toUpperCase()) + (ep ? '&api=' + encodeURIComponent(ep) : ''));
+    return;
+  }
+  // 1-2-1) /park/<code> 도 같은 앱
+  if (segs.length === 2 && segs[0] === 'park' && /^[A-Za-z0-9]{4,16}$/.test(token)) {
+    location.replace(PARK + '?code=' + encodeURIComponent(token.toUpperCase()) + (ep ? '&api=' + encodeURIComponent(ep) : ''));
     return;
   }
 
