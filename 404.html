@@ -54,6 +54,11 @@
     location.replace(PARK + '?code=' + encodeURIComponent(token.toUpperCase()) + (ep ? '&api=' + encodeURIComponent(ep) : ''));
     return;
   }
+  // 1-2-0) /park · /park/ → 안심주차 단일 앱 메인 (2026-12-04)
+  if (segs.length === 1 && segs[0] === 'park') {
+    location.replace(PARK + (location.search || '') + (location.hash || ''));
+    return;
+  }
   // 1-2-1) /park/<code> 도 같은 앱
   if (segs.length === 2 && segs[0] === 'park' && /^[A-Za-z0-9]{4,16}$/.test(token)) {
     location.replace(PARK + '?code=' + encodeURIComponent(token.toUpperCase()) + (ep ? '&api=' + encodeURIComponent(ep) : ''));
