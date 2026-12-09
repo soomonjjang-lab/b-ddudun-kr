@@ -75,9 +75,9 @@
   // 2) 그 외 경로 토큰 → 기존 보장분석 링크 (그대로 유지)
   if (!RE.test(token)) token = RE.test(h) ? h : (q.get('t') || hq.get('t') || '').trim();
   if (RE.test(token)) {
-    var to2 = BOJANG + '#t=' + token;
+    // c=<cid> 는 해시가 아니라 쿼리로 넘긴다 — KB 페이지가 해시를 지워도 주소창에 남아 확인된다
+    var to2 = BOJANG + (cid ? '?c=' + encodeURIComponent(cid) : '') + '#t=' + token;
     if (ep) to2 += '&e=' + encodeURIComponent(ep);
-    if (cid) to2 += '&c=' + encodeURIComponent(cid);
     location.replace(to2);
   } else {
     document.getElementById('box').style.display = 'block';
