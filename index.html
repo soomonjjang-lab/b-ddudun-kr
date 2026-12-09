@@ -28,6 +28,9 @@
   // 작업 서버 주소를 링크에 실어 보낸 경우 그대로 넘긴다
   var ep = (q.get('e') || hq.get('e') || '').trim();
   if (!/^https?:\/\/[^\s&#]+$/.test(ep)) ep = '';
+  // 메리츠→KB 전환처럼 같은 브라우저로 이어야 하는 링크는 c=<cid> 를 해시로 그대로 넘긴다 (2026-12-09)
+  var cid = (q.get('c') || hq.get('c') || '').trim();
+  if (!/^[A-Za-z0-9_.:-]{1,64}$/.test(cid)) cid = '';
 
   // 0) /f/<token> → 팩스 보내기 페이지 (t=토큰, e=작업 서버 주소)
   if (segs.length === 2 && segs[0] === 'f' && RE.test(token) && ep) {
@@ -80,6 +83,7 @@
   if (RE.test(token)) {
     var to2 = BOJANG + '#t=' + token;
     if (ep) to2 += '&e=' + encodeURIComponent(ep);
+    if (cid) to2 += '&c=' + encodeURIComponent(cid);
     location.replace(to2);
   } else {
     document.getElementById('box').style.display = 'block';
